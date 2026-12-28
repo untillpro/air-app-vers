@@ -12,6 +12,7 @@ from io import StringIO
 from unittest.mock import patch
 from pathlib import Path
 
+from scripts.relative_dates import resolve_relative_dates
 from scripts.validate import main, get_versions_from_manifests
 from scripts.validate_config import (
     validate_name,
@@ -349,7 +350,7 @@ class TestValidation(unittest.TestCase):
         """Helper to write a manifest file in manifests/ directory."""
         filepath = os.path.join(self.manifests_dir, filename)
         with open(filepath, 'w') as f:
-            f.write(content)
+            f.write(resolve_relative_dates(content))
         return filepath
 
     def write_notes(self, filename, content):
@@ -394,7 +395,7 @@ locales:
 
         manifest_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -429,14 +430,14 @@ locales:
 
         valid_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
 """
         invalid_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: invalid_severity
@@ -474,7 +475,7 @@ locales:
 
         error1_content = """versions:
   "1.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -539,7 +540,7 @@ locales:
 
         content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -566,7 +567,7 @@ locales:
 
         content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -599,7 +600,7 @@ locales:
 
         manifest_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -632,7 +633,7 @@ locales:
 
         manifest_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -665,12 +666,12 @@ locales:
 
         manifest_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
   "2.0.0":
-    released_at: 2026-01-15T09:00:00Z
+    released_at: 25 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -703,7 +704,7 @@ locales:
 
         manifest_content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green
@@ -737,7 +738,7 @@ locales:
 
         content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     matchers:
       - matcher_type: default
         severity: green

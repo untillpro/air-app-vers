@@ -11,6 +11,7 @@ import shutil
 from textwrap import dedent
 
 # Add scripts directory to path for imports
+from scripts.relative_dates import resolve_relative_dates
 from scripts.validate import validate_manifest
 
 
@@ -26,7 +27,7 @@ class TestValidateManifest(unittest.TestCase):
         """Helper to write a manifest file."""
         filepath = os.path.join(self.temp_dir, "test.yml")
         with open(filepath, 'w') as f:
-            f.write(dedent(content))
+            f.write(resolve_relative_dates(dedent(content)))
         return filepath
 
     def test_manifest_validation(self):
@@ -40,13 +41,13 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         notes: Test version
                         matchers:
                           - matcher_type: default
                             severity: green
                       "2.0.0":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: country
                             matcher_value: US
@@ -61,7 +62,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': f"""
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         notes: Optional notes field
                         matchers:
                           - matcher_type: location_hash
@@ -80,12 +81,12 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "9.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "10.0.0":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -97,12 +98,12 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "1.0.0":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -114,7 +115,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -130,7 +131,7 @@ class TestValidateManifest(unittest.TestCase):
                       True: second
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -142,7 +143,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - <<:
                               matcher_type: default
@@ -163,7 +164,7 @@ class TestValidateManifest(unittest.TestCase):
                       second: *green
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - <<: *green
                             matcher_type: default
@@ -175,7 +176,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -220,7 +221,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -232,7 +233,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "a.b.c":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -244,12 +245,12 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "2.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "1.0.0":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -284,7 +285,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                 """,
                 'expected_errors': ["missing 'matchers'"],
             },
@@ -293,7 +294,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: invalid_type
                             severity: green
@@ -305,7 +306,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: invalid
@@ -317,7 +318,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                 """,
@@ -328,7 +329,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: country
                             matcher_value: XX
@@ -343,7 +344,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: country
                             severity: green
@@ -357,7 +358,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: location_hash
                             matcher_value: "invalid"
@@ -372,7 +373,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: location_hash
                             severity: green
@@ -386,7 +387,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: country
                             matcher_value: US
@@ -399,7 +400,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers: "not a list"
                 """,
                 'expected_errors': ['matchers'],
@@ -409,7 +410,7 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - "just a string"
                           - 123
@@ -421,17 +422,17 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "x.y.z":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "1.2":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "a.b.c":
-                        released_at: 2026-01-20T09:00:00Z
+                        released_at: 20 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -447,12 +448,12 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
                       "invalid":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: default
                             severity: green
@@ -464,12 +465,12 @@ class TestValidateManifest(unittest.TestCase):
                 'content': """
                     versions:
                       "1.0.0":
-                        released_at: 2026-01-10T09:00:00Z
+                        released_at: 30 days ago
                         matchers:
                           - matcher_type: default
                             severity: invalid_severity
                       "2.0.0":
-                        released_at: 2026-01-15T09:00:00Z
+                        released_at: 25 days ago
                         matchers:
                           - matcher_type: country
                             matcher_value: XX
@@ -501,12 +502,12 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "a.b.c":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
               "1.0.0":
-                released_at: 2026-01-15T09:00:00Z
+                released_at: 25 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
@@ -523,17 +524,17 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "1.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
               "invalid":
-                released_at: 2026-01-15T09:00:00Z
+                released_at: 25 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
               "2.0.0":
-                released_at: 2026-01-20T09:00:00Z
+                released_at: 20 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
@@ -572,14 +573,14 @@ class TestValidateManifest(unittest.TestCase):
         filepath = os.path.join(self.temp_dir, "test.yml")
         content = """versions:
   "1.0.0":
-    released_at: 2026-01-10T09:00:00Z
+    released_at: 30 days ago
     notes: "Versión con caracteres especiales: äöü ñ 日本語"
     matchers:
       - matcher_type: default
         severity: green
 """
         with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(content)
+            f.write(resolve_relative_dates(content))
 
         errors = validate_manifest(filepath)
         self.assertEqual(errors, [])
@@ -589,12 +590,12 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "1.0.0":
-                released_at: 2026-01-15T09:00:00Z
+                released_at: 25 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
               "2.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
@@ -636,7 +637,7 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "1.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: default
                     severity: green
@@ -653,7 +654,7 @@ class TestValidateManifest(unittest.TestCase):
         content = f"""
             versions:
               "1.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: location_hash
                     matcher_value: {valid_hash}
@@ -673,7 +674,7 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "1.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 matchers:
                   - matcher_type: country
                     matcher_value: US
@@ -693,7 +694,7 @@ class TestValidateManifest(unittest.TestCase):
         content = """
             versions:
               "1.0.0":
-                released_at: 2026-01-10T09:00:00Z
+                released_at: 30 days ago
                 extra_field: should not be here
                 matchers:
                   - matcher_type: default
