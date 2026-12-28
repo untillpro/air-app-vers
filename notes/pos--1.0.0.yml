@@ -1,7 +1,0 @@
-locales:
-  - name: en-en
-    notes: Mandatory update due to critical issues
-  - name: nl-NL
-    notes: Verplichte update vanwege kritieke problemen
-  - name: de-DE
-    notes: Obligatorisches Update aufgrund kritischer Probleme
